@@ -3,14 +3,11 @@ import Link from "next/link";
 import { LandingHashCleanup } from "@/components/LandingHashCleanup";
 import { LandingHeroMedia } from "@/components/LandingHeroMedia";
 import { LandingScrollButton } from "@/components/LandingScrollButton";
-import { PwaInstallAction } from "@/components/pwa/PwaInstallAction";
 import { getSiteUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Visual DevOps Workbench",
-  alternates: { canonical: "/" },
-  robots: { index: false, follow: true },
-};
+import { landingDescription, pageMetadata } from "@/lib/page-metadata";
+
+export const metadata: Metadata = { ...pageMetadata("/", "Visual DevOps Workbench", landingDescription), robots: { index: false, follow: true } };
 
 const siteUrl = getSiteUrl();
 const structuredData = siteUrl
@@ -75,12 +72,12 @@ export default function LandingPage() {
       <div className="landing-inner">
         <header className="landing-header">
           <Link href="/" className="landing-wordmark">masar<span>·</span>ci</Link>
-          <span className="landing-header-tools"><span>Visual DevOps workbench / local-first</span><PwaInstallAction compact /></span>
+          <span className="landing-header-tools"><span>Visual DevOps workbench / local-first</span></span>
         </header>
 
         <section className="landing-hero">
           <div className="landing-copy">
-            <p className="landing-eyebrow">One path through delivery</p>
+            <p className="landing-eyebrow">A workbench for delivery artifacts</p>
             <h1>Make the delivery <span>path legible.</span></h1>
             <p className="landing-lede">MasarCI is a local-first workbench for authoring Actions, Compose, Dockerfile, and Kubernetes artifacts and reviewing Terraform plans with bounded, deterministic evidence.</p>
             <div className="landing-actions">
@@ -99,13 +96,13 @@ export default function LandingPage() {
         <section id="workspaces" className="landing-workspaces" aria-labelledby="workspaces-title">
           <div className="landing-section-intro">
             <p className="landing-kicker">Choose where to enter</p>
-            <h2 id="workspaces-title">Four workspaces. One delivery path.</h2>
-            <p>Each workspace carries equal weight. Pick the artifact that needs attention, then follow its evidence downstream.</p>
+            <h2 id="workspaces-title">Four workspaces. Choose your artifact.</h2>
+            <p>Inspect relationships within an artifact and compare environment names across saved source files. The workbench does not resolve live deployment dependencies.</p>
           </div>
           <div className="landing-workspace-grid">
             {workspaces.map((workspace) => (
               <Link key={workspace.id} href={workspace.href} className="landing-workspace-card" data-domain={workspace.id}>
-                <span className="landing-workspace-index" aria-hidden="true">↗</span>
+                <span className="landing-workspace-index" aria-hidden="true">→</span>
                 <span className="landing-workspace-eyebrow">{workspace.eyebrow}</span>
                 <strong>{workspace.name}</strong>
                 <span>{workspace.description}</span>
@@ -132,10 +129,10 @@ export default function LandingPage() {
 
         <section className="landing-closing">
           <div><p className="landing-kicker">Ready before the next change</p><h2>Review the path before production does.</h2></div>
-          <div><p>Start from a safe example or import an existing artifact into the local workbench.</p><Link href="/workstation/actions" className="landing-cta">Review an Actions example <span aria-hidden="true">↗</span></Link></div>
+          <div><p>Start from a built-in example or import an existing artifact into the local workbench.</p><Link href="/workstation/actions" className="landing-cta">Review an Actions example <span aria-hidden="true">→</span></Link></div>
         </section>
 
-        <footer className="landing-footer"><span>masar<span>·</span>ci</span><span>Visual DevOps Workbench / Local-first</span></footer>
+        <footer className="landing-footer"><span>masar<span>·</span>ci</span><nav aria-label="Site information" className="flex flex-wrap gap-4"><Link href="/rules">Rule coverage</Link><Link href="/privacy">Privacy</Link></nav></footer>
       </div>
     </main>
   );

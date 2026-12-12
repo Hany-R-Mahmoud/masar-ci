@@ -11,7 +11,7 @@ MasarCI is a local-first visual DevOps workbench. It keeps authorable source and
 
 Every workspace keeps domain tools on the left, interactive canvas in the center, and source plus findings on the right. Authoring changes synchronize between source and canvas when syntax is valid.
 
-All workbench parsing runs in the browser. Workstation routes suppress analytics and visitor telemetry. Imported Terraform bytes are reduced to a digest-bound summary before persistence or export.
+All workbench parsing runs in the browser. No route renders an in-app visitor counter or analytics script. See the [privacy page](https://masar-ci.vercel.app/privacy) and [static check coverage](https://masar-ci.vercel.app/rules). Imported Terraform bytes are reduced to a digest-bound summary before persistence or export.
 
 ## Development
 

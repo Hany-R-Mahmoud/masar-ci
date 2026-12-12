@@ -5,7 +5,7 @@ import { copyText } from "@/lib/pwa";
 import { usePwa } from "@/components/pwa/PwaProvider";
 
 export function PwaInstallPrompt() {
-  const { environment, surface, isPromotionVisible, isHelpVisible, dismissPromotion, openHelp, closeHelp, install, openInBrowser } = usePwa();
+  const { environment, surface, canPromptInstall, isHelpVisible, closeHelp, install, openInBrowser } = usePwa();
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const currentUrl = typeof window === "undefined" ? "" : window.location.href;
@@ -52,7 +52,7 @@ export function PwaInstallPrompt() {
           ) : (
             <>
               <p>Use your browser menu and choose <strong>Install MasarCI</strong> or <strong>Add to Home screen</strong>.</p>
-              <button type="button" className="pwa-install-primary" onClick={() => void install()}>Try browser install</button>
+              {canPromptInstall && <button type="button" className="pwa-install-primary" onClick={() => void install()}>Try browser install</button>}
             </>
           )}
           <label className="pwa-install-link-label" htmlFor="pwa-install-url">Page link</label>
@@ -66,18 +66,5 @@ export function PwaInstallPrompt() {
     );
   }
 
-  if (!isPromotionVisible) return null;
-  return (
-    <aside className="pwa-install-promotion" role="status" aria-live="polite">
-      <div>
-        <p className="pwa-install-eyebrow">MasarCI / ready when you are</p>
-        <strong>Keep the workflow builder one tap away.</strong>
-      </div>
-      <div className="pwa-install-promotion-actions">
-        <button type="button" className="pwa-install-primary" onClick={() => void (isWebView ? openHelp() : install())}>{isWebView ? "How to install" : "Install"}</button>
-        <button type="button" className="pwa-install-secondary" onClick={openHelp}>How to install</button>
-        <button type="button" className="pwa-install-dismiss" onClick={dismissPromotion}>Later</button>
-      </div>
-    </aside>
-  );
+  return null;
 }

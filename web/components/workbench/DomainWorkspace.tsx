@@ -57,18 +57,19 @@ export default function DomainWorkspace({ domain, title, description, artifactNa
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const criticalSecrets = analysis?.findings.some((finding) => finding.ruleId === "SECRET_LITERAL" && finding.severity === "critical") ?? false;
   const findings = analysis?.findings ?? [];
+  const hasActionableFindings = findings.some((finding) => finding.severity !== "info");
   const domainLabel = domain === "dockerfile" ? "Dockerfile" : domain === "compose" ? "Compose" : title;
   const headerDomain = domain === "compose" || domain === "dockerfile" ? "containers" : domain;
   const statusTone: WorkspaceHeaderStatusTone = importPhase
     ? "progress"
-    : criticalSecrets || findings.length > 0 || /blocked|cancelled|could not|exceed|failed|invalid|retained/i.test(message)
+    : criticalSecrets || hasActionableFindings || /blocked|cancelled|could not|exceed|failed|invalid|retained/i.test(message)
       ? "warning"
       : analysis
         ? "success"
         : "neutral";
   const headerStatus = importPhase || /blocked|cancelled|could not|exceed|failed|invalid|retained/i.test(message)
     ? message
-    : findings.length > 0
+    : hasActionableFindings
       ? formatFindingStatus(findings)
       : message;
 

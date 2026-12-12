@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { LintFinding } from "@/lib/lint/lint";
 import type { FixPreview } from "@/lib/workbench/contracts";
 import { cn } from "@/lib/cn";
@@ -58,7 +59,7 @@ export function YamlLintPanel({ yaml, findings, fixProposals = {}, onApplyFix, o
 
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center gap-2 border-b border-border bg-surface px-3.5 py-2">
-          <span className="font-mono text-[11px] font-semibold tracking-wide">Security</span>
+          <span className="font-mono text-[11px] font-semibold tracking-wide">Static checks</span><Link href="/rules" className="text-xs underline">Rule coverage</Link>
           <span className="ml-auto font-mono text-[10.5px] text-ink-muted">{findings.length} findings</span>
         </div>
         {findings.length > 0 ? <div className="flex gap-1 px-2 pt-2">
@@ -69,7 +70,7 @@ export function YamlLintPanel({ yaml, findings, fixProposals = {}, onApplyFix, o
           ))}
         </div> : null}
         <div className="min-h-0 flex-1 overflow-auto p-2">
-          {findings.length === 0 ? <div className="rounded-lg border border-[oklch(0.72_0.15_150/0.4)] bg-[oklch(0.72_0.15_150/0.14)] px-3 py-2.5"><div className="font-mono text-[10px] uppercase tracking-wide text-secure">Secure and Ready</div><div className="mt-0.5 text-[11.5px] text-ink-muted">No security findings. The YAML is ready to commit.</div></div> : visibleFindings.map((finding) => {
+          {findings.length === 0 ? <div className="rounded-lg border border-border px-3 py-2.5"><div className="font-mono text-[10px] uppercase tracking-wide">No findings in built-in checks</div><div className="mt-0.5 text-[11.5px] text-ink-muted">Static checks cover selected patterns only. This is not a security approval.</div></div> : visibleFindings.map((finding) => {
             const key = findingKey(finding);
             return <Finding key={key} finding={finding} proposal={fixProposals[key]} previewId={previewId} confirmationId={confirmationId} onPreview={() => setPreviewId(previewId === key ? null : key)} onRequestApply={() => { setPreviewId(key); setConfirmationId(key); }} onConfirmApply={() => { setConfirmationId(null); onApplyFix?.(finding); }} onCancelApply={() => setConfirmationId(null)} />;
           })}

@@ -210,6 +210,12 @@ export function previewComposeFix(source: string, ruleId: string, serviceName?: 
   return { status: after === source ? "unavailable" : "available", summary: `Preview ${ruleId} remediation for ${service.name}.`, before: source, after };
 }
 
+const CONTAINER_PORT = "\\d+(?:-\\d+)?";
+const ALL_INTERFACE_SHORT_PORT = new RegExp(
+  `^(?:(?:0\\.0\\.0\\.0|\\[::\\]):${CONTAINER_PORT}:|(?:(?:${CONTAINER_PORT})?:)?)${CONTAINER_PORT}(?:/(?:tcp|udp|sctp))?$`,
+  "i",
+);
+
 export function analyzeCompose(document: ComposeDocument): Finding[] {
   const findings: Finding[] = [];
   for (const service of document.services) {
@@ -218,9 +224,20 @@ export function analyzeCompose(document: ComposeDocument): Finding[] {
       message: `${service.name} runs privileged. Remove privileged mode or document the narrow capability requirement.`,
       evidence: { artifact: service.name, path: `services.${service.name}.privileged` },
     }));
-    if (service.image?.endsWith(":latest") || (service.image && !service.image.includes(":"))) findings.push(createFinding({
+    if (service.image && !service.image.includes("@") && (service.image.endsWith(":latest") || !service.image.split("/").at(-1)?.includes(":"))) findings.push(createFinding({
       ruleId: "COMPOSE_MUTABLE_TAG", severity: "warning", title: "Mutable image reference",
       message: `${service.name} should use a pinned image tag or digest.`, evidence: { artifact: service.name, path: `services.${service.name}.image` },
+    }));
+    if (service.image && !/@sha256:[a-f0-9]{64}$/i.test(service.image)) findings.push(createFinding({
+      ruleId: "COMPOSE_IMAGE_NOT_DIGEST_PINNED", severity: "info", title: "Image is not pinned by SHA-256 digest",
+      message: `${service.name} may resolve to a different image on a future pull. Use a verified digest when reproducible deploys are needed.`,
+      evidence: { artifact: service.name, path: `services.${service.name}.image` },
+    }));
+    if (service.ports.some((port) => ALL_INTERFACE_SHORT_PORT.test(port))) findings.push(createFinding({
+      ruleId: "COMPOSE_PORT_HOST_SCOPE", severity: "info", title: "Published port can bind on all host interfaces",
+      message: `Review whether ${service.name} should be reachable beyond loopback. Actual exposure depends on Docker and host network settings.`,
+      evidence: { artifact: service.name, path: `services.${service.name}.ports` },
+      limitations: ["Checks recognized short-form port entries; does not inspect host or firewall settings."],
     }));
     for (const [name, value] of Object.entries(service.environment)) {
       if (/(password|token|secret|key)/i.test(name) && !/^\$\{[^}]+\}$/.test(value)) findings.push(createFinding({

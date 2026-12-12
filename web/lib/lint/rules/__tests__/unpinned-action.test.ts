@@ -1,38 +1,37 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createWorkflow, addJob, addStep } from "@/lib/model/factory";
 import { lint } from "@/lib/lint/lint";
 
-describe("Linter · unpinned action auto-fix", () => {
-  it("flags @master and auto-fixes a known action to its verified major", () => {
-    const w = createWorkflow({ name: "unpin-test" });
-    addJob(w, { id: "build", runsOn: "ubuntu-latest" });
-    addStep(w, "build", {
-      id: "s1",
-      name: "Checkout",
-      kind: "action",
-      action: { repo: "actions/checkout", ref: "master", isSha: false },
-    });
+function findingsFor(ref: string, repo = "actions/checkout") {
+  const workflow = createWorkflow({ name: "pin-test" });
+  addJob(workflow, { id: "build", runsOn: "ubuntu-latest" });
+  addStep(workflow, "build", {
+    id: "s1",
+    name: "Check out",
+    kind: "action",
+    action: { repo, ref, isSha: false },
+  });
+  return lint(workflow).filter(({ ruleId }) => ruleId === "UNPIN-002");
+}
 
-    const findings = lint(w);
-    const f = findings.find((x) => x.ruleId === "UNPIN-002");
-    expect(f, "UNPIN-002 finding should exist").toBeDefined();
-    expect(f!.severity).toBe("warning");
-
-    const fixed = f!.autoFix!(w);
-    expect(fixed.jobs[0].steps[0].action!.ref).toBe("v7");
+describe("Linter · immutable action references", () => {
+  it.each(["master", "v7", "v7.1.2", "1234abcd"])("warns on %s without offering an unverified fix", (ref) => {
+    const findings = findingsFor(ref);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ severity: "warning", targetStepId: "s1" });
+    expect(findings[0].autoFix).toBeUndefined();
   });
 
-  it("does not provide an auto-fix for an unknown action (no guess)", () => {
-    const w = createWorkflow({ name: "unpin-unknown" });
-    addJob(w, { id: "build", runsOn: "ubuntu-latest" });
-    addStep(w, "build", {
-      id: "s1",
-      name: "Custom",
-      kind: "action",
-      action: { repo: "acme/secret-action", ref: "main", isSha: false },
-    });
-    const f = lint(w).find((x) => x.ruleId === "UNPIN-002");
-    expect(f).toBeDefined();
-    expect(f!.autoFix).toBeUndefined();
+  it("accepts the shape of a full SHA without claiming to verify its provenance", () => {
+    expect(findingsFor("0123456789abcdef0123456789abcdef01234567")).toHaveLength(0);
+  });
+
+  it("does not apply a remote commit rule to local or Docker steps", () => {
+    expect(findingsFor("", "./.github/actions/example")).toHaveLength(0);
+    expect(findingsFor("", "docker://example/image")).toHaveLength(0);
+  });
+
+  it("does not guess a version for an unknown action", () => {
+    expect(findingsFor("main", "example-org/example-action")[0]?.autoFix).toBeUndefined();
   });
 });

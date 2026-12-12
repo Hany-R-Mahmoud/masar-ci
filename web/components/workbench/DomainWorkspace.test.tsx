@@ -21,6 +21,13 @@ describe("DomainWorkspace", () => {
     expect(screen.getByRole("button", { name: "Analyze & save" })).toBeEnabled();
   });
 
+  it("does not hide the saved status when the sample only has advisories", () => {
+    render(<DomainWorkspace domain="compose" title="Docker workbench" description="Compose authoring" artifactName="compose.yaml" />);
+    fireEvent.click(screen.getByRole("button", { name: "Analyze & save" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Saved locally");
+    expect(screen.getByText("COMPOSE_PORT_HOST_SCOPE")).toBeInTheDocument();
+  });
+
   it("keeps source visible while a canvas tool updates valid source", () => {
     // Given
     render(<DomainWorkspace domain="compose" title="Docker workbench" description="Compose authoring" artifactName="compose.yaml" />);

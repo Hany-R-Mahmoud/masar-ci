@@ -83,7 +83,7 @@ export function DomainInspector({ domain, domainLabel, source, analysis, locked,
           {terraformReport.assumptions.length || terraformReport.limitations.length ? <details className="terraform-notes"><summary>Assumptions & limitations</summary>{terraformReport.assumptions.length ? <p><strong>Assumptions:</strong> {terraformReport.assumptions.join(" ")}</p> : null}{terraformReport.limitations.length ? <p><strong>Limitations:</strong> {terraformReport.limitations.join(" ")}</p> : null}</details> : null}
         </section> : null}
         <div className="panel-label">Findings & evidence</div>
-        {!analysis ? <p className="empty-state">Correct or import source to begin review.</p> : analysis.findings.length === 0 ? <p className="empty-state">No findings in locked rule set.</p> : (
+        {!analysis ? <p className="empty-state">Correct or import source to begin review.</p> : analysis.findings.length === 0 ? <p className="empty-state">No findings in built-in checks. This is not a security approval.</p> : (
           <ol className="finding-list">{analysis.findings.map((finding) => {
             const proposal = finding.fixProposal;
             return <li key={finding.fingerprint} data-severity={finding.severity}>
