@@ -9,8 +9,10 @@ const presets: Readonly<Record<WorkbenchDomain, string>> = {
   kubernetes: `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  selector:\n    matchLabels: { app: api }\n  template:\n    metadata:\n      labels: { app: api }\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: api\n          image: example/api:1.0.0\n          resources:\n            requests: { cpu: 100m, memory: 128Mi }\n            limits: { cpu: 500m, memory: 512Mi }\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: api\nspec:\n  selector: { app: api }\n  ports: [{ port: 80, targetPort: 3000 }]\n`,
   terraform: JSON.stringify({ format_version: "1.2", terraform_version: "1.9.0", resource_changes: [
     { address: "aws_s3_bucket.assets", type: "aws_s3_bucket", name: "assets", change: { actions: ["update"], before_sensitive: false, after_sensitive: false } },
-    { address: "aws_security_group.web", type: "aws_security_group", name: "web", change: { actions: ["create"], before_sensitive: false, after_sensitive: false } },
-  ] }, null, 2),
+    { address: "aws_s3_bucket_versioning.assets", type: "aws_s3_bucket_versioning", name: "assets", change: { actions: ["create"], before_sensitive: false, after_sensitive: false } },
+  ], configuration: { root_module: { resources: [{
+    address: "aws_s3_bucket_versioning.assets", expressions: { bucket: { references: ["aws_s3_bucket.assets.id"] } },
+  }] } } }, null, 2),
 };
 
 export function workspacePreset(domain: WorkbenchDomain): string {

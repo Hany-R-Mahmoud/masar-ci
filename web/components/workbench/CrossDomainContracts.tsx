@@ -35,13 +35,13 @@ export default function CrossDomainContracts({ refreshKey, idSuffix = "" }: Cros
     <section aria-labelledby={`cross-domain-contracts-title${idSuffix}`}>
       <div className="panel-label" id={`cross-domain-contracts-title${idSuffix}`}>Environment contracts</div>
       <p className="empty-state" aria-live="polite">
-        {contracts.length > 0 ? `${matched} matched · ${contracts.length - matched} unmatched · exact names only` : loadMessage ?? "No persisted environment names found."}
+        {contracts.length > 0 ? `${matched} matching names · ${contracts.length - matched} unmatched names · bindings not verified` : loadMessage ?? "No persisted environment names found."}
       </p>
       {contracts.length > 0 ? (
         <ol className="finding-list" aria-label="Cross-domain environment contracts">
           {contracts.map((contract) => (
             <li key={contract.name} data-severity={contract.status === "matched" ? "info" : "warning"}>
-              <div><span>{contract.status}</span><code>{contract.evidenceState}</code></div>
+              <div><span>{contract.status === "matched" ? "Same name found" : "Name not matched"}</span><code>Binding not verified</code></div>
               <strong>{contract.name}</strong>
               <p>{evidenceLabel(contract)}</p>
               <div aria-label={`${contract.name} evidence`}> {/* TOKEN_POLICY_BATCHED_EXECUTION */}

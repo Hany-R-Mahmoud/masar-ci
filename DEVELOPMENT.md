@@ -67,7 +67,7 @@ The suite covers legacy Actions behavior, shared contracts, versioned persistenc
 
 ## Runtime boundaries
 
-- Workstation routes do not render analytics or visitor telemetry.
+- No route renders an in-app visitor counter or analytics script. The hosting provider still serves normal requests.
 - Docker and Kubernetes analysis is static; MasarCI never contacts a daemon, registry, kubeconfig, or cluster.
 - Terraform accepts plan JSON only, discards raw imported values from persistence/export, and never runs Terraform.
 - Exports are local Blob downloads and fail closed when critical literal-secret findings exist.

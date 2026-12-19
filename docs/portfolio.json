@@ -20,12 +20,12 @@
   ],
   "features": [
     {
-      "en": "Visual GitHub Actions workflow builder with security linting and YAML export.",
-      "ar": "منشئ مرئي لسير عمل GitHub Actions مع فحص أمني وتصدير YAML."
+      "en": "Visual GitHub Actions workflow builder with bounded static linting and YAML export.",
+      "ar": "منشئ مرئي لسير عمل GitHub Actions مع فحص ثابت محدود النطاق وتصدير YAML."
     },
     {
-      "en": "Installable PWA shell with WebView guidance and mobile workspace bottom navigation.",
-      "ar": "غلاف PWA قابل للتثبيت مع إرشادات لمتصفحات WebView وشريط تنقل سفلي لمساحة العمل على الهاتف."
+      "en": "Installable PWA shell with one user-initiated install control in each workspace and WebView guidance.",
+      "ar": "غلاف PWA قابل للتثبيت مع زر تثبيت يبدأه المستخدم داخل كل مساحة عمل وإرشادات لمتصفحات WebView."
     },
     {
       "en": "Shared three-pane Docker workbench with grouped Compose and Dockerfile authoring catalogs, draggable topology, synchronized source, and static review.",
@@ -63,6 +63,6 @@
   },
   "source": {
     "workspace": "workspace/masar-ci",
-    "last_reviewed": "2026-08-31"
+    "last_reviewed": "2026-12-12"
   }
 }

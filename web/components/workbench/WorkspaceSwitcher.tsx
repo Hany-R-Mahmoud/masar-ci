@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { PwaInstallAction } from "@/components/pwa/PwaInstallAction";
 import { migrateLegacyActionsStorage } from "@/lib/workbench/persistence";
 
 const workspaces = [
@@ -20,6 +21,7 @@ export default function WorkspaceSwitcher() {
       <Link href="/workstation/actions" className="workbench-productbar__brand" aria-label="MasarCI Actions workspace">
         masar<span>·</span>ci
       </Link>
+      <PwaInstallAction compact />
       <nav className="workspace-switcher" aria-label="DevOps workspaces">
         {workspaces.map((workspace) => {
           const current = pathname === workspace.href || (pathname === "/workstation" && workspace.domain === "actions");

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   buildAndroidBrowserIntent,
   buildHashTransportUrl,
@@ -8,10 +8,7 @@ import {
   getPwaEnvironment,
   getPwaSurface,
   getSafeStorage,
-  hasRecentDismissal,
   hasRecentInstalledHint,
-  isStandaloneDisplayMode,
-  recordDismissal,
   recordInstalledHint,
   restoreHashFromTransport,
   type PwaEnvironment,
@@ -27,11 +24,9 @@ type BeforeInstallPromptEvent = Event & {
 type PwaContextValue = {
   environment: PwaEnvironment;
   surface: PwaSurface;
-  isPromotionVisible: boolean;
   isHelpVisible: boolean;
   shouldOfferInstall: boolean;
   canPromptInstall: boolean;
-  dismissPromotion: () => void;
   openHelp: () => void;
   closeHelp: () => void;
   install: () => Promise<void>;
@@ -49,7 +44,6 @@ export function usePwa(): PwaContextValue {
 export default function PwaProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [environment, setEnvironment] = useState<PwaEnvironment>(() => getPwaEnvironment());
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isPromotionVisible, setPromotionVisible] = useState(false);
   const [isHelpVisible, setHelpVisible] = useState(false);
   const [installedHint, setInstalledHint] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -65,12 +59,6 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
     setInstalledHint(hasRecentInstalledHint(storage));
     setHydrated(true);
 
-    const maybePromote = window.setTimeout(() => {
-      if (!isStandaloneDisplayMode() && !hasRecentInstalledHint(storage) && !hasRecentDismissal(storage)) {
-        setPromotionVisible(true);
-      }
-    }, 900);
-
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
@@ -78,7 +66,6 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
     const onAppInstalled = () => {
       recordInstalledHint(storage);
       setDeferredPrompt(null);
-      setPromotionVisible(false);
       setHelpVisible(false);
       setInstalledHint(true);
       refreshEnvironment();
@@ -96,7 +83,8 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
     };
 
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      window.addEventListener("load", registerServiceWorker, { once: true });
+      if (document.readyState === "complete") registerServiceWorker();
+      else window.addEventListener("load", registerServiceWorker, { once: true });
     } else {
       const serviceWorkers = "serviceWorker" in navigator ? navigator.serviceWorker : null;
       const cacheStorage = "caches" in window ? window.caches : null;
@@ -118,7 +106,6 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
     }
 
     return () => {
-      window.clearTimeout(maybePromote);
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
       window.removeEventListener("appinstalled", onAppInstalled);
       window.removeEventListener("pageshow", onPageShow);
@@ -127,17 +114,11 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
     };
   }, []);
 
-  const dismissPromotion = () => {
-    recordDismissal(getSafeStorage());
-    setPromotionVisible(false);
-  };
-
   const openHelp = () => {
-    setPromotionVisible(false);
     setHelpVisible(true);
   };
 
-  const closeHelp = () => setHelpVisible(false);
+  const closeHelp = useCallback(() => setHelpVisible(false), []);
 
   const install = async () => {
     if (!deferredPrompt) {
@@ -166,21 +147,19 @@ export default function PwaProvider({ children }: Readonly<{ children: React.Rea
   const value = useMemo<PwaContextValue>(() => ({
     environment,
     surface,
-    isPromotionVisible,
     isHelpVisible,
     shouldOfferInstall,
     canPromptInstall: deferredPrompt !== null,
-    dismissPromotion,
     openHelp,
     closeHelp,
     install,
     openInBrowser,
-  }), [deferredPrompt, environment, installedHint, isHelpVisible, isPromotionVisible, shouldOfferInstall, surface]);
+  }), [deferredPrompt, environment, installedHint, isHelpVisible, shouldOfferInstall, surface]);
 
   return (
     <PwaContext.Provider value={value}>
       {children}
-      {shouldOfferInstall && (isPromotionVisible || isHelpVisible) ? <PwaInstallPrompt /> : null}
+      {shouldOfferInstall && isHelpVisible ? <PwaInstallPrompt /> : null}
     </PwaContext.Provider>
   );
 }
